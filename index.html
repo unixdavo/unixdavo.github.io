@@ -1,0 +1,1720 @@
+<!--
+  UnixDavo — ThinkPad Archive
+  Copyright (c) 2026 UnixDavo. All rights reserved.
+
+  Site Code License: MIT License (original HTML, CSS, JavaScript, and inline geometric SVGs).
+  Typography: IBM Plex Sans & IBM Plex Mono — SIL Open Font License 1.1.
+
+  Trademark Notice:
+  This is an unofficial personal hardware archive and is not affiliated with or endorsed by Lenovo.
+  "ThinkPad" and "Lenovo" are registered trademarks of Lenovo Group Limited.
+  "Windows" is a trademark of Microsoft Corporation.
+  "Linux" is a trademark of Linus Torvalds.
+  "GitHub", "TikTok", and "YouTube" are trademarks of their respective owners.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="UnixDavo personal ThinkPad hardware archive — E16, X230i (Void Linux / Sway), and X201 restoration.">
+  <title>UnixDavo — ThinkPad Archive</title>
+
+  <!-- Google Fonts: IBM Plex Sans & IBM Plex Mono (SIL OFL 1.1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            canvas: '#0a0b0d',
+            panel: '#111317',
+            elevated: '#171a20',
+            line: '#22262d',
+            lineHover: '#3a414c',
+            ink: '#eceef2',
+            secondary: '#8b929e',
+            muted: '#5c6370',
+            tp: '#e2231a',
+            sigGreen: '#16a34a',
+            sigTeal: '#14b8a6',
+            sigAmber: '#e5a00d'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #0a0b0d;
+      --bg-panel: #111317;
+      --bg-elevated: #171a20;
+      --border-line: #22262d;
+      --border-hover: #3a414c;
+      --ink-primary: #eceef2;
+      --ink-secondary: #8b929e;
+      --ink-muted: #5c6370;
+      --accent-red: #e2231a;
+      --accent-teal: #14b8a6;
+      --accent-amber: #e5a00d;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 24px 24px, 96px 96px, 96px 96px;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(226, 35, 26, 0.055) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+    .heading-tight { letter-spacing: -0.035em; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-red);
+      outline-offset: 2px;
+    }
+
+    /* Hide scrollbar cleanly for horizontal pill rows */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sticky header safe area */
+    .site-header {
+      padding-top: env(safe-area-inset-top);
+      height: calc(56px + env(safe-area-inset-top));
+    }
+
+    /* Scroll progress bar */
+    #headerProgress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 0%;
+      background-color: var(--accent-red);
+      transition: width 0.06s linear;
+      pointer-events: none;
+    }
+
+    /* LED pulse animations */
+    @keyframes redPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(226, 35, 26, 0.48); }
+      50% { opacity: 0.72; box-shadow: 0 0 8px 1px rgba(226, 35, 26, 0.28); }
+    }
+    .led-red { animation: redPulse 2.8s ease-in-out infinite; }
+
+    @keyframes amberPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .led-amber { animation: amberPulse 2s ease-in-out infinite; }
+
+    @keyframes tealPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .led-teal { animation: tealPulse 2.6s ease-in-out infinite; }
+
+    /* Terminal cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-block {
+      display: inline-block;
+      width: 0.52em;
+      height: 0.92em;
+      background-color: var(--accent-red);
+      vertical-align: -0.1em;
+      margin-left: 0.14em;
+      animation: blinkCursor 1.05s steps(1, end) infinite;
+    }
+
+    /* Staggered hero reveal */
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-stagger > * {
+      opacity: 0;
+      animation: heroFadeUp 0.55s var(--ease-out) forwards;
+    }
+    .hero-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+    .hero-stagger > *:nth-child(2) { animation-delay: 0.10s; }
+    .hero-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+    .hero-stagger > *:nth-child(4) { animation-delay: 0.22s; }
+    .hero-stagger > *:nth-child(5) { animation-delay: 0.28s; }
+
+    /* Seamless marquee ticker */
+    @keyframes marqueeLoop {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeLoop 32s linear infinite;
+      will-change: transform;
+    }
+
+    /* Keycap button press */
+    .keycap {
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.08s ease;
+    }
+    .keycap:active {
+      transform: translateY(1px);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.52s var(--ease-out), transform 0.52s var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Language swap micro-fade */
+    .i18n-swap { transition: opacity 0.14s ease; }
+    .i18n-swap.is-fading { opacity: 0.25; }
+
+    /* X201 schematic grid & animated scanline */
+    .schematic-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); opacity: 0; }
+      18% { opacity: 0.5; }
+      82% { opacity: 0.5; }
+      100% { transform: translateY(240%); opacity: 0; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: linear-gradient(to bottom, transparent, rgba(229, 160, 13, 0.10), transparent);
+      animation: scanSweep 4.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Corner registration crosshairs */
+    .reg-mark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0.4;
+      transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.22s var(--ease-out);
+      z-index: 12;
+    }
+    .reg-tl { top: 8px; left: 8px; border-top: 1px solid var(--ink-muted); border-left: 1px solid var(--ink-muted); }
+    .reg-tr { top: 8px; right: 8px; border-top: 1px solid var(--ink-muted); border-right: 1px solid var(--ink-muted); }
+    .reg-bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--ink-muted); border-left: 1px solid var(--ink-muted); }
+    .reg-br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--ink-muted); border-right: 1px solid var(--ink-muted); }
+
+    /* Media container strict 16:10 framing */
+    .machine-media {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      position: relative;
+    }
+    .machine-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.46s var(--ease-out);
+    }
+
+    /* Hover effects ONLY on devices with real mouse/pointer */
+    @media (hover: hover) and (pointer: fine) {
+      .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+      .machine-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+      .machine-card:hover .machine-media img { transform: scale(1.035); }
+      .machine-card:hover .reg-mark { opacity: 1; border-color: var(--accent-red); }
+      .machine-card:hover .reg-tl { transform: translate(2px, 2px); }
+      .machine-card:hover .reg-tr { transform: translate(-2px, 2px); }
+      .machine-card:hover .reg-bl { transform: translate(2px, -2px); }
+      .machine-card:hover .reg-br { transform: translate(-2px, -2px); }
+      .machine-card:hover .inspect-pill { opacity: 1; }
+      .bento-card:hover { border-color: var(--border-hover); }
+      .bento-card:hover::before { transform: scaleX(1); }
+      .link-card:hover { border-color: var(--border-hover); background-color: var(--bg-elevated); }
+    }
+
+    .bento-card {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background-color: var(--accent-red);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s var(--ease-out);
+    }
+
+    /* Links highlight flash */
+    @keyframes linksFlash {
+      0% { box-shadow: 0 0 0 0 rgba(226, 35, 26, 0); }
+      35% { box-shadow: 0 0 0 1px rgba(226, 35, 26, 0.85), 0 0 26px -6px rgba(226, 35, 26, 0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(226, 35, 26, 0); }
+    }
+    .links-flash { animation: linksFlash 1.1s var(--ease-out) 1; }
+
+    /* Card filter animation */
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-pop { animation: cardPop 0.28s var(--ease-out) forwards; }
+
+    /* Timeline scroll rail */
+    #timelineRailFill {
+      height: 0%;
+      background: linear-gradient(to bottom, #14b8a6 0%, #e2231a 50%, #e5a00d 100%);
+      transition: height 0.14s linear;
+    }
+
+    /* Mobile navigation drawer */
+    #mobileDrawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.28s var(--ease-out), opacity 0.22s ease;
+    }
+    #mobileDrawer.is-open {
+      max-height: 360px;
+      opacity: 1;
+    }
+
+    /* Lightbox modal */
+    #lightboxModal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+    #lightboxModal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #lightboxPanel {
+      transform: translateY(12px) scale(0.985);
+      transition: transform 0.24s var(--ease-out);
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    #lightboxModal.is-open #lightboxPanel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Toast */
+    #toastBanner {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out);
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: max(16px, env(safe-area-inset-right));
+    }
+    #toastBanner.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Drag-and-drop fallback highlight */
+    .is-dragover {
+      border-color: var(--accent-red) !important;
+      background-color: var(--bg-elevated) !important;
+    }
+
+    /* Responsive Specs Index: desktop table vs mobile stacked cards */
+    .specs-desktop { display: none; }
+    .specs-mobile { display: grid; gap: 16px; }
+    @media (min-width: 720px) {
+      .specs-desktop { display: block; }
+      .specs-mobile { display: none; }
+    }
+
+    /* Fluid heading helper */
+    .hero-title {
+      font-size: clamp(2.5rem, 8.5vw, 4.5rem);
+      line-height: 0.98;
+    }
+
+    /* FX: OFF & prefers-reduced-motion */
+    body.fx-off *,
+    body.fx-off *::before,
+    body.fx-off *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+    body.fx-off .reveal,
+    body.fx-off .hero-stagger > * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    body.fx-off .scan-line { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal, .hero-stagger > * {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .scan-line { display: none !important; }
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-tp selection:text-ink">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-header sticky top-0 z-40 bg-canvas/92 backdrop-blur-md border-b border-line">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2 shrink-0 min-h-[40px] pr-1 group">
+        <span class="w-2 h-2 bg-tp rounded-[1px] led-red shrink-0" aria-hidden="true"></span>
+        <span class="font-mono text-[13px] sm:text-sm font-semibold tracking-[0.08em] text-ink">UNIXDAVO</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-5 lg:gap-7 font-mono text-xs text-secondary">
+        <a href="#machines" data-i18n="navMachines" class="i18n-swap hover:text-ink transition-colors py-2">Machines</a>
+        <a href="#specs" data-i18n="navSpecs" class="i18n-swap hover:text-ink transition-colors py-2">Specs</a>
+        <a href="#log" data-i18n="navLog" class="i18n-swap hover:text-ink transition-colors py-2">Log</a>
+        <a href="#stack" data-i18n="navStack" class="i18n-swap hover:text-ink transition-colors py-2">Stack</a>
+        <a href="#links" data-i18n="navLinks" class="i18n-swap hover:text-ink transition-colors py-2">Links</a>
+      </nav>
+
+      <!-- Right Controls: FX + ALWAYS-VISIBLE [ EN | RU ] + Mobile Menu Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="fxToggleBtn"
+          type="button"
+          aria-pressed="true"
+          aria-label="Toggle animations"
+          class="keycap inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 rounded-[3px] border border-line bg-panel font-mono text-[11px] text-secondary hover:text-ink"
+        >
+          <span id="fxDot" class="w-1.5 h-1.5 rounded-full bg-sigTeal" aria-hidden="true"></span>
+          <span id="fxLabel">FX</span>
+        </button>
+
+        <div role="group" aria-label="Language switcher" class="inline-flex items-center border border-line bg-panel rounded-[3px] p-0.5 font-mono text-[11px] font-medium min-h-[40px]">
+          <button type="button" data-lang-btn="en" aria-pressed="true" class="keycap h-[34px] px-2.5 rounded-[2px] bg-ink text-canvas">EN</button>
+          <button type="button" data-lang-btn="ru" aria-pressed="false" class="keycap h-[34px] px-2.5 rounded-[2px] text-secondary hover:text-ink">RU</button>
+        </div>
+
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Toggle navigation menu"
+          class="md:hidden keycap inline-flex items-center justify-center w-[40px] h-[40px] rounded-[3px] border border-line bg-panel text-ink"
+        >
+          <svg id="menuIconOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <svg id="menuIconClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Down Drawer -->
+    <div id="mobileDrawer" class="md:hidden bg-panel/98 backdrop-blur-md border-b border-line">
+      <nav aria-label="Mobile navigation" class="px-4 py-2 flex flex-col divide-y divide-line/70 font-mono text-sm">
+        <a href="#machines" data-i18n="navMachines" class="mobile-nav-link i18n-swap min-h-[48px] flex items-center justify-between text-ink">Machines</a>
+        <a href="#specs" data-i18n="navSpecs" class="mobile-nav-link i18n-swap min-h-[48px] flex items-center justify-between text-ink">Specs</a>
+        <a href="#log" data-i18n="navLog" class="mobile-nav-link i18n-swap min-h-[48px] flex items-center justify-between text-ink">Log</a>
+        <a href="#stack" data-i18n="navStack" class="mobile-nav-link i18n-swap min-h-[48px] flex items-center justify-between text-ink">Stack</a>
+        <a href="#links" data-i18n="navLinks" class="mobile-nav-link i18n-swap min-h-[48px] flex items-center justify-between text-ink">Links</a>
+      </nav>
+    </div>
+
+    <div id="headerProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+
+    <!-- ==================== HERO ==================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-10 sm:pb-16">
+      <div class="max-w-3xl hero-stagger">
+        <div class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-secondary uppercase mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-sigTeal led-teal" aria-hidden="true"></span>
+          <span>ARCHIVE // 2026</span>
+        </div>
+
+        <h1 class="hero-title heading-tight font-bold text-ink mb-4">
+          UnixDavo<span class="cursor-block" aria-hidden="true"></span>
+        </h1>
+
+        <p class="text-[15px] sm:text-lg text-secondary leading-relaxed max-w-xl mb-7 i18n-swap" data-i18n="heroIntro">
+          Personal hardware archive for collecting and restoring classic ThinkPads, running minimal Unix setups, and keeping old metal alive.
+        </p>
+
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 mb-9">
+          <a href="#machines" class="keycap min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-ink text-canvas font-mono text-xs font-semibold i18n-swap" data-i18n="ctaBrowse">
+            Browse machines →
+          </a>
+          <a href="https://github.com/unixdavo" target="_blank" rel="noopener noreferrer" class="keycap min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-panel border border-line text-ink font-mono text-xs font-medium">
+            <span>GitHub</span>
+            <span class="text-secondary" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <!-- Minimal 4-stat strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border border-line bg-line gap-px rounded-[3px] overflow-hidden font-mono tnum">
+          <div class="bg-panel px-3.5 py-3">
+            <div class="text-sm font-semibold text-ink i18n-swap" data-i18n="statMachinesVal">3 Machines</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-0.5 i18n-swap" data-i18n="statMachinesLbl">Archive</div>
+          </div>
+          <div class="bg-panel px-3.5 py-3">
+            <div class="text-sm font-semibold text-tp">Void Linux</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-0.5">X230i</div>
+          </div>
+          <div class="bg-panel px-3.5 py-3">
+            <div class="text-sm font-semibold text-sigTeal">Win 11</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-0.5">E16</div>
+          </div>
+          <div class="bg-panel px-3.5 py-3">
+            <div class="text-sm font-semibold text-sigAmber">X201 WIP</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-0.5 i18n-swap" data-i18n="statWipLbl">Restoration</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MARQUEE TICKER ==================== -->
+    <div class="marquee-wrap border-y border-line bg-panel/85 overflow-hidden select-none" aria-hidden="true">
+      <div class="marquee-track py-2.5 font-mono text-[11px] tracking-[0.11em] text-secondary uppercase">
+        <div class="flex items-center gap-6 pr-6 shrink-0">
+          <span>THINKPAD E16</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>THINKPAD X230i</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>THINKPAD X201</span><span class="w-1 h-1 bg-sigAmber rounded-full"></span>
+          <span>VOID LINUX</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>SWAY WM</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>WINDOWS 11</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>OPENCORE</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>BSD SYSTEMS</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+        </div>
+        <div class="flex items-center gap-6 pr-6 shrink-0">
+          <span>THINKPAD E16</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>THINKPAD X230i</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>THINKPAD X201</span><span class="w-1 h-1 bg-sigAmber rounded-full"></span>
+          <span>VOID LINUX</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>SWAY WM</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>WINDOWS 11</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+          <span>OPENCORE</span><span class="w-1 h-1 bg-sigTeal rounded-full"></span>
+          <span>BSD SYSTEMS</span><span class="w-1 h-1 bg-tp rounded-full"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 01 // MACHINES ==================== -->
+    <section id="machines" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 border-b border-line">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 reveal">
+        <div>
+          <div class="font-mono text-[11px] tracking-[0.12em] text-muted uppercase mb-1.5 tnum">01 // MACHINES</div>
+          <h2 class="heading-tight font-semibold text-2xl sm:text-3xl text-ink i18n-swap" data-i18n="machinesTitle">Machines</h2>
+        </div>
+
+        <!-- Filter Pills -->
+        <div role="tablist" aria-label="Filter machines" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" role="tab" data-filter="all" aria-selected="true" class="filter-tab keycap min-h-[40px] px-3.5 rounded-[3px] border border-tp bg-elevated font-mono text-xs text-ink whitespace-nowrap i18n-swap" data-i18n="tabAll">All</button>
+          <button type="button" role="tab" data-filter="e16" aria-selected="false" class="filter-tab keycap min-h-[40px] px-3.5 rounded-[3px] border border-line bg-panel font-mono text-xs text-secondary whitespace-nowrap">E16</button>
+          <button type="button" role="tab" data-filter="x230" aria-selected="false" class="filter-tab keycap min-h-[40px] px-3.5 rounded-[3px] border border-line bg-panel font-mono text-xs text-secondary whitespace-nowrap">X230</button>
+          <button type="button" role="tab" data-filter="x201" aria-selected="false" class="filter-tab keycap min-h-[40px] px-3.5 rounded-[3px] border border-line bg-panel font-mono text-xs text-secondary whitespace-nowrap">X201</button>
+        </div>
+      </div>
+
+      <!-- Grid: 1 col mobile, 2 cols tablet (X201 spans 2), 3 cols desktop -->
+      <div id="machinesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 reveal"></div>
+
+      <!-- Callout bar below grid -->
+      <div class="mt-6 border border-line bg-panel rounded-[4px] p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 reveal">
+        <p class="font-mono text-xs sm:text-[13px] text-secondary i18n-swap" data-i18n="tiktokCallout">
+          More photos, builds, and short clips on TikTok.
+        </p>
+        <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+          <a href="https://www.tiktok.com/@unixdavo" target="_blank" rel="noopener noreferrer" class="keycap min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[3px] bg-canvas border border-line hover:border-tp text-ink font-mono text-xs font-medium whitespace-nowrap">
+            <span>TikTok</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button id="socialsJumpBtn" type="button" class="keycap min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[3px] bg-canvas border border-line text-secondary hover:text-ink font-mono text-xs font-medium whitespace-nowrap i18n-swap" data-i18n="socialsJumpBtn">
+            My socials ↓
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 // SPECS INDEX ==================== -->
+    <section id="specs" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 border-b border-line">
+      <div class="mb-7 reveal">
+        <div class="font-mono text-[11px] tracking-[0.12em] text-muted uppercase mb-1.5 tnum">02 // SPECS INDEX</div>
+        <h2 class="heading-tight font-semibold text-2xl sm:text-3xl text-ink i18n-swap" data-i18n="specsTitle">Specs Index</h2>
+      </div>
+
+      <!-- Desktop Table (>= 720px) -->
+      <div class="specs-desktop border border-line bg-panel rounded-[4px] overflow-hidden reveal">
+        <table class="w-full border-collapse font-mono text-xs tnum">
+          <thead id="specsThead" class="bg-elevated border-b border-line"></thead>
+          <tbody id="specsTbody" class="divide-y divide-line"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Stacked Cards (<= 719px) -->
+      <div id="specsMobileCards" class="specs-mobile reveal"></div>
+    </section>
+
+    <!-- ==================== 03 // BUILD LOG ==================== -->
+    <section id="log" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 border-b border-line">
+      <div class="mb-8 reveal">
+        <div class="font-mono text-[11px] tracking-[0.12em] text-muted uppercase mb-1.5 tnum">03 // BUILD LOG</div>
+        <h2 class="heading-tight font-semibold text-2xl sm:text-3xl text-ink i18n-swap" data-i18n="logTitle">Build Log</h2>
+      </div>
+
+      <div id="timelineWrap" class="relative pl-7 sm:pl-9">
+        <div class="absolute left-[11px] sm:left-[13px] top-1 bottom-1 w-px bg-line" aria-hidden="true">
+          <div id="timelineRailFill" class="w-full"></div>
+        </div>
+        <div id="timelineList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 // STACK ==================== -->
+    <section id="stack" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 border-b border-line">
+      <div class="mb-7 reveal">
+        <div class="font-mono text-[11px] tracking-[0.12em] text-muted uppercase mb-1.5 tnum">04 // STACK</div>
+        <h2 class="heading-tight font-semibold text-2xl sm:text-3xl text-ink i18n-swap" data-i18n="stackTitle">Stack &amp; Focus</h2>
+      </div>
+
+      <div id="stackGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 reveal"></div>
+    </section>
+
+    <!-- ==================== 05 // LINKS ==================== -->
+    <section id="links" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="mb-7 reveal">
+        <div class="font-mono text-[11px] tracking-[0.12em] text-muted uppercase mb-1.5 tnum">05 // LINKS</div>
+        <h2 class="heading-tight font-semibold text-2xl sm:text-3xl text-ink i18n-swap" data-i18n="linksTitle">Links</h2>
+      </div>
+
+      <div id="linksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 rounded-[4px] reveal"></div>
+
+      <div class="mt-4 border border-line bg-panel rounded-[4px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 reveal">
+        <div class="font-mono text-xs text-secondary">
+          <span class="text-muted mr-2 i18n-swap" data-i18n="handleLabel">Handle:</span>
+          <span class="text-ink font-medium">@unixdavo</span>
+        </div>
+        <button id="copyHandleBtn" type="button" class="keycap min-h-[42px] inline-flex items-center justify-center gap-2 px-4 rounded-[3px] border border-line bg-canvas text-ink font-mono text-xs font-medium i18n-swap" data-i18n="copyHandleBtn">
+          Copy @unixdavo
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-line bg-canvas" style="padding-bottom: max(24px, env(safe-area-inset-bottom));">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs text-secondary">
+        <span class="text-ink font-medium">© 2026 UnixDavo</span>
+        <a href="#top" class="min-h-[36px] inline-flex items-center hover:text-tp transition-colors i18n-swap" data-i18n="backTop">Back to top ↑</a>
+      </div>
+      <p class="font-mono text-[11px] text-muted leading-relaxed max-w-4xl i18n-swap" data-i18n="footerLegal">
+        Unofficial personal archive not affiliated with Lenovo. ThinkPad &amp; Lenovo are trademarks of Lenovo Group Limited; Windows is a trademark of Microsoft Corporation; Linux is a trademark of Linus Torvalds; GitHub, TikTok, and YouTube are trademarks of their respective owners. IBM Plex fonts licensed under SIL OFL 1.1.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN LIGHTBOX ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-canvas/94 backdrop-blur-sm flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div id="lightboxPanel" class="w-full max-w-5xl bg-panel border border-line rounded-[4px] overflow-hidden flex flex-col">
+      <!-- Top bar -->
+      <div class="px-3.5 sm:px-5 py-2.5 bg-elevated border-b border-line flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0 font-mono text-xs">
+          <span id="lightboxCounter" class="text-secondary tnum shrink-0">01 / 03</span>
+          <span class="text-line">|</span>
+          <h3 id="lightboxTitle" class="text-ink font-semibold truncate">ThinkPad E16</h3>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="lightboxPrev" type="button" aria-label="Previous machine" class="keycap w-[44px] h-[44px] flex items-center justify-center border border-line bg-panel rounded-[3px] font-mono text-sm text-ink">←</button>
+          <button id="lightboxNext" type="button" aria-label="Next machine" class="keycap w-[44px] h-[44px] flex items-center justify-center border border-line bg-panel rounded-[3px] font-mono text-sm text-ink">→</button>
+          <button id="lightboxClose" type="button" aria-label="Close modal" class="keycap w-[44px] h-[44px] flex items-center justify-center border border-line bg-panel rounded-[3px] font-mono text-base text-secondary hover:text-ink ml-0.5">×</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div id="lightboxTouchArea" class="overflow-y-auto flex-1 flex flex-col items-center justify-center bg-canvas p-3 sm:p-5">
+        <div id="lightboxMedia" class="w-full flex items-center justify-center"></div>
+        <p id="lightboxCaption" class="mt-3 font-mono text-xs text-secondary text-center max-w-xl"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed z-[60] px-4 py-2.5 rounded-[3px] border border-sigTeal/60 bg-panel text-ink font-mono text-xs shadow-2xl shadow-black/60 flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-sigTeal" aria-hidden="true"></span>
+    <span id="toastText">Copied: @unixdavo</span>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * SITE_CONFIG — EDITABLE SINGLE SOURCE OF TRUTH
+     * Place real photos at ./img/e16.jpg and ./img/x230.jpg for GitHub Pages.
+     * =========================================================================
+     */
+    const SITE_CONFIG = {
+      handle: "@unixdavo",
+
+      links: [
+        {
+          id: "github",
+          name: "GitHub",
+          handle: "@unixdavo",
+          url: "https://github.com/unixdavo",
+          disabled: false,
+          action: { en: "Open profile ↗", ru: "Открыть профиль ↗" },
+          desc: {
+            en: "Source code, configs & this hardware archive.",
+            ru: "Исходный код, конфиги и этот архив."
+          }
+        },
+        {
+          id: "tiktok",
+          name: "TikTok",
+          handle: "@unixdavo",
+          url: "https://www.tiktok.com/@unixdavo",
+          disabled: false,
+          action: { en: "Watch clips ↗", ru: "Смотреть видео ↗" },
+          desc: {
+            en: "More photos, builds & short videos.",
+            ru: "Больше фото, сборок и коротких видео."
+          }
+        },
+        {
+          id: "youtube",
+          name: "YouTube",
+          handle: null,
+          url: null,
+          disabled: true,
+          badge: { en: "SOON", ru: "СКОРО" },
+          desc: {
+            en: "Channel coming soon.",
+            ru: "Канал скоро появится."
+          }
+        }
+      ],
+
+      machines: [
+        {
+          id: "e16",
+          index: "01",
+          short: "E16",
+          title: { en: "ThinkPad E16", ru: "ThinkPad E16" },
+          img: "img/e16.jpg",
+          storageKey: "unixdavo_photo_e16",
+          badge: { en: "PRIMARY", ru: "ОСНОВНОЙ" },
+          dotClass: "bg-sigTeal led-teal",
+          badgeTextClass: "text-sigTeal",
+          subtitle: {
+            en: "Windows 11 · Primary workstation",
+            ru: "Windows 11 · Основной рабочий ноутбук"
+          },
+          specs: {
+            os: { en: "Windows 11", ru: "Windows 11" },
+            cpu: { en: "—", ru: "—" },
+            ram: { en: "—", ru: "—" },
+            storage: { en: "—", ru: "—" },
+            env: { en: "Main driver", ru: "Основной" },
+            status: { en: "Active", ru: "В работе" }
+          },
+          caption: {
+            en: "ThinkPad E16 — primary Windows 11 workstation.",
+            ru: "ThinkPad E16 — основной рабочий ноутбук на Windows 11."
+          }
+        },
+        {
+          id: "x230",
+          index: "02",
+          short: "X230",
+          title: { en: "ThinkPad X230i", ru: "ThinkPad X230i" },
+          img: "img/x230.jpg",
+          storageKey: "unixdavo_photo_x230",
+          badge: { en: "LINUX", ru: "LINUX" },
+          dotClass: "bg-tp led-red",
+          badgeTextClass: "text-tp",
+          subtitle: {
+            en: "Core i3-3120M · 12 GB RAM · 120 GB SSD · Void Linux · Sway",
+            ru: "Core i3-3120M · 12 ГБ RAM · 120 ГБ SSD · Void Linux · Sway"
+          },
+          specs: {
+            os: { en: "Void Linux (runit)", ru: "Void Linux (runit)" },
+            cpu: { en: "Intel Core i3-3120M (2325AB6)", ru: "Intel Core i3-3120M (2325AB6)" },
+            ram: { en: "12 GB", ru: "12 ГБ" },
+            storage: { en: "120 GB SSD", ru: "120 ГБ SSD" },
+            env: { en: "Sway WM", ru: "Sway WM" },
+            status: { en: "Active", ru: "В работе" }
+          },
+          caption: {
+            en: "ThinkPad X230i (2325AB6) running Void Linux & Sway WM.",
+            ru: "ThinkPad X230i (2325AB6) на Void Linux и Sway WM."
+          }
+        },
+        {
+          id: "x201",
+          index: "03",
+          short: "X201",
+          title: { en: "ThinkPad X201", ru: "ThinkPad X201" },
+          img: null,
+          storageKey: null,
+          badge: { en: "SOON", ru: "СКОРО" },
+          dotClass: "bg-sigAmber led-amber",
+          badgeTextClass: "text-sigAmber",
+          subtitle: {
+            en: "Restoration · Motherboard swap",
+            ru: "Восстановление · Замена платы"
+          },
+          specs: {
+            os: { en: "TBD", ru: "Будет позже" },
+            cpu: { en: "—", ru: "—" },
+            ram: { en: "—", ru: "—" },
+            storage: { en: "—", ru: "—" },
+            env: { en: "TBD", ru: "Будет позже" },
+            status: { en: "Restoration WIP", ru: "Восстановление" }
+          },
+          caption: {
+            en: "ThinkPad X201 — photos coming after motherboard swap.",
+            ru: "ThinkPad X201 — фото появятся после замены платы."
+          }
+        }
+      ],
+
+      stack: [
+        {
+          id: "void",
+          name: "Void Linux",
+          tag: "OS // RUNIT",
+          desc: {
+            en: "Lightweight runit-based setup running on the X230i.",
+            ru: "Лёгкая система на runit, установленная на X230i."
+          }
+        },
+        {
+          id: "sway",
+          name: "Sway WM",
+          tag: "WAYLAND",
+          desc: {
+            en: "Tiling Wayland compositor built for fast keyboard workflows.",
+            ru: "Тайлинговый Wayland-композитор для работы с клавиатуры."
+          }
+        },
+        {
+          id: "hardware",
+          name: { en: "ThinkPad Hardware", ru: "Железо ThinkPad" },
+          tag: "REPAIR",
+          desc: {
+            en: "Cleaning, maintenance, and the X201 motherboard swap.",
+            ru: "Обслуживание, чистка и замена платы на X201."
+          }
+        },
+        {
+          id: "win11",
+          name: "Windows 11",
+          tag: "DAILY",
+          desc: {
+            en: "Primary everyday workstation environment on the E16.",
+            ru: "Основная рабочая среда на ThinkPad E16."
+          }
+        },
+        {
+          id: "opencore",
+          name: "OpenCore",
+          tag: "BOOTLOADER",
+          desc: {
+            en: "EFI configuration and boot experiments on classic hardware.",
+            ru: "Настройка EFI и эксперименты с загрузчиком на классике."
+          }
+        },
+        {
+          id: "bsd",
+          name: { en: "BSD Systems", ru: "Системы BSD" },
+          tag: "LABS",
+          desc: {
+            en: "Exploring NetBSD and OpenBSD on spare drives.",
+            ru: "Знакомство с NetBSD и OpenBSD на отдельных дисках."
+          }
+        }
+      ],
+
+      timeline: [
+        {
+          tag: "2026 // ARCHIVE",
+          dotClass: "bg-sigTeal",
+          title: { en: "Archive Site Launch", ru: "Запуск сайта-архива" },
+          desc: {
+            en: "Published this minimal, mobile-first hardware archive on GitHub Pages.",
+            ru: "Опубликован минималистичный сайт-архив на GitHub Pages."
+          }
+        },
+        {
+          tag: "2026 // WIP",
+          dotClass: "bg-sigAmber",
+          title: { en: "X201 Motherboard Swap", ru: "Замена платы X201" },
+          desc: {
+            en: "Classic X201 arrived non-working; replacement motherboard ordered, full photos after assembly.",
+            ru: "Классический X201 пришёл нерабочим; заказана плата, фото будут после сборки."
+          }
+        },
+        {
+          tag: "2026 // TWEAKS",
+          dotClass: "bg-tp",
+          title: { en: "OpenCore & BIOS Tweaking", ru: "Настройка OpenCore и BIOS" },
+          desc: {
+            en: "Experimenting with boot configs and tuning classic ThinkPad hardware.",
+            ru: "Эксперименты с загрузчиком и тонкая настройка классических ThinkPad."
+          }
+        },
+        {
+          tag: "2026 // LIVE",
+          dotClass: "bg-sigTeal",
+          title: { en: "X230i Void Linux & Sway", ru: "X230i на Void Linux и Sway" },
+          desc: {
+            en: "Configured lightweight Void Linux (runit) with Sway on the 120 GB SSD.",
+            ru: "Настроена лёгкая система Void Linux (runit) со Sway на 120 ГБ SSD."
+          }
+        }
+      ]
+    };
+
+    const I18N = {
+      en: {
+        docTitle: "UnixDavo — ThinkPad Archive",
+        navMachines: "Machines",
+        navSpecs: "Specs",
+        navLog: "Log",
+        navStack: "Stack",
+        navLinks: "Links",
+        heroIntro: "Personal hardware archive for collecting and restoring classic ThinkPads, running minimal Unix setups, and keeping old metal alive.",
+        ctaBrowse: "Browse machines →",
+        statMachinesVal: "3 Machines",
+        statMachinesLbl: "Archive",
+        statWipLbl: "Restoration",
+        machinesTitle: "Machines",
+        tabAll: "All",
+        inspectPill: "INSPECT ⤢",
+        clickInspect: "Inspect →",
+        soonOverlay: "SOON",
+        soonCaption: "Photos after motherboard swap",
+        localSelect: "Select local photo",
+        replacePhoto: "Replace",
+        clearPhoto: "Clear",
+        tiktokCallout: "More photos, builds, and short videos — on TikTok.",
+        socialsJumpBtn: "My socials ↓",
+        specsTitle: "Specs Index",
+        specParam: "Parameter",
+        specRows: {
+          os: "OS",
+          cpu: "CPU",
+          ram: "RAM",
+          storage: "Storage",
+          env: "Environment",
+          status: "Status"
+        },
+        stackTitle: "Stack & Focus",
+        logTitle: "Build Log",
+        linksTitle: "Links",
+        handleLabel: "Handle:",
+        copyHandleBtn: "Copy @unixdavo",
+        copiedToast: "Copied: @unixdavo",
+        backTop: "Back to top ↑",
+        footerLegal: "Unofficial personal archive not affiliated with Lenovo. ThinkPad & Lenovo are trademarks of Lenovo Group Limited; Windows is a trademark of Microsoft Corporation; Linux is a trademark of Linus Torvalds; GitHub, TikTok, and YouTube are trademarks of their respective owners. IBM Plex fonts licensed under SIL OFL 1.1."
+      },
+      ru: {
+        docTitle: "UnixDavo — Архив ThinkPad",
+        navMachines: "Ноутбуки",
+        navSpecs: "Характеристики",
+        navLog: "Журнал",
+        navStack: "Стек",
+        navLinks: "Ссылки",
+        heroIntro: "Личный архив железа: коллекционирую и восстанавливаю классические ThinkPad, настраиваю минимальный Unix и поддерживаю старые машины в строю.",
+        ctaBrowse: "Смотреть ноутбуки →",
+        statMachinesVal: "3 Ноутбука",
+        statMachinesLbl: "Архив",
+        statWipLbl: "Восстановление",
+        machinesTitle: "Ноутбуки",
+        tabAll: "Все",
+        inspectPill: "ОТКРЫТЬ ⤢",
+        clickInspect: "Открыть →",
+        soonOverlay: "СКОРО",
+        soonCaption: "Фото после замены платы",
+        localSelect: "Выбрать локальное фото",
+        replacePhoto: "Заменить",
+        clearPhoto: "Убрать",
+        tiktokCallout: "Больше фото, сборок и коротких видео — в TikTok.",
+        socialsJumpBtn: "Мои соцсети ↓",
+        specsTitle: "Характеристики",
+        specParam: "Параметр",
+        specRows: {
+          os: "ОС",
+          cpu: "CPU",
+          ram: "RAM",
+          storage: "Накопитель",
+          env: "Среда",
+          status: "Статус"
+        },
+        stackTitle: "Стек и фокус",
+        logTitle: "Журнал сборок",
+        linksTitle: "Ссылки",
+        handleLabel: "Ник:",
+        copyHandleBtn: "Скопировать @unixdavo",
+        copiedToast: "Скопировано: @unixdavo",
+        backTop: "Наверх ↑",
+        footerLegal: "Неофициальный личный архив, не связанный с Lenovo. ThinkPad и Lenovo — товарные знаки Lenovo Group Limited; Windows — товарный знак Microsoft Corporation; Linux — товарный знак Линуса Торвальдса; GitHub, TikTok и YouTube — товарные знаки их владельцев. Шрифты IBM Plex распространяются по лицензии SIL OFL 1.1."
+      }
+    };
+
+    // ==================== SAFE LOCAL STORAGE ====================
+    function lsGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+    function lsRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
+    const savedLang = lsGet("unixdavo_lang");
+    const state = {
+      lang: (savedLang === "ru" || savedLang === "en") ? savedLang : "en",
+      fxEnabled: true,
+      filter: "all",
+      modalId: null,
+      failedReal: {},
+      previewData: {
+        e16: lsGet("unixdavo_photo_e16"),
+        x230: lsGet("unixdavo_photo_x230")
+      }
+    };
+
+    function pick(val, fallback = "—") {
+      if (val == null) return fallback;
+      if (typeof val === "string") return val;
+      return val[state.lang] || val.en || val.ru || fallback;
+    }
+
+    // ==================== ORIGINAL GEOMETRIC SVG ICONS ====================
+    function getLinkSvg(id) {
+      if (id === "github") {
+        return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 19v-3c-2 .5-3-1-3-1"/><path d="M15 19v-3.5a2.5 2.5 0 0 0-.8-1.9c2-.2 3.8-1 3.8-4.1 0-1-.4-1.8-1-2.5.1-.3.4-1.2-.1-2.4 0 0-.8-.2-2.6 1a9 9 0 0 0-4.6 0C7.9 4.4 7.1 4.6 7.1 4.6c-.5 1.2-.2 2.1-.1 2.4-.6.7-1 1.5-1 2.5 0 3.1 1.8 3.9 3.8 4.1a2.5 2.5 0 0 0-.8 1.9"/></svg>`;
+      }
+      if (id === "tiktok") {
+        return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`;
+      }
+      return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>`;
+    }
+
+    function getStackSvg(id) {
+      if (id === "void") return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M18 6 6 18"/></svg>`;
+      if (id === "sway") return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="11" y1="4" x2="11" y2="20"/><line x1="11" y1="12" x2="21" y2="12"/></svg>`;
+      if (id === "hardware") return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><line x1="9" y1="2" x2="9" y2="6"/><line x1="15" y1="2" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/></svg>`;
+      if (id === "win11") return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>`;
+      if (id === "opencore") return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="5 8 10 12 5 16"/><line x1="12" y1="16" x2="19" y2="16"/></svg>`;
+      return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg>`;
+    }
+
+    function getLaptopWireframeSVG(isAmber = false) {
+      const stroke = isAmber ? "#7c6028" : "#3a414c";
+      const led = isAmber ? "#e5a00d" : "#e2231a";
+      return `
+        <svg class="w-28 h-18 sm:w-32 sm:h-20" viewBox="0 0 180 112" fill="none" aria-hidden="true">
+          <rect x="28" y="10" width="124" height="68" rx="2" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="36" y="18" width="108" height="52" rx="1" stroke="#282e38" stroke-dasharray="4 3" stroke-width="1"/>
+          <path d="M12 95 L28 78 H152 L168 95 V100 H12 V95 Z" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="36" y1="84" x2="144" y2="84" stroke="#2b313c" stroke-width="1"/>
+          <line x1="30" y1="90" x2="150" y2="90" stroke="#2b313c" stroke-width="1"/>
+          <circle cx="90" cy="87" r="2.6" fill="${led}"/>
+          <rect x="142" y="96.5" width="8" height="2" fill="${led}" opacity="0.85"/>
+        </svg>
+      `;
+    }
+
+    // ==================== COMPRESS LOCAL PREVIEW TO DATA URL ====================
+    function compressAndSavePreview(machineId, storageKey, file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1280;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          state.previewData[machineId] = dataUrl;
+          lsSet(storageKey, dataUrl);
+          renderMachines();
+          if (state.modalId === machineId) renderLightboxContent();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== RENDER MACHINES ====================
+    function renderMachines() {
+      const grid = document.getElementById("machinesGrid");
+      const dict = I18N[state.lang];
+      const list = state.filter === "all"
+        ? SITE_CONFIG.machines
+        : SITE_CONFIG.machines.filter(m => m.id === state.filter);
+
+      grid.innerHTML = list.map(m => {
+        const title = pick(m.title, m.short);
+        const badge = pick(m.badge);
+        const subtitle = pick(m.subtitle);
+        const isTabletSpan = (state.filter === "all" && m.id === "x201") ? "sm:col-span-2 lg:col-span-1" : "";
+
+        const useFallback = Boolean(state.failedReal[m.id]);
+        const previewUrl = m.storageKey ? state.previewData[m.id] : null;
+        const activeSrc = !useFallback ? m.img : (previewUrl || null);
+
+        let media = "";
+        if (!m.img) {
+          media = `
+            <div class="w-full h-full bg-canvas schematic-grid flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+              <div class="scan-line" aria-hidden="true"></div>
+              ${getLaptopWireframeSVG(true)}
+              <span class="mt-2 px-2.5 py-0.5 rounded-[2px] border border-sigAmber/60 bg-sigAmber/10 font-mono text-[11px] font-medium tracking-[0.12em] text-sigAmber">
+                ${dict.soonOverlay}
+              </span>
+              <p class="mt-1.5 font-mono text-[11px] text-secondary max-w-[240px] leading-snug">
+                ${dict.soonCaption}
+              </p>
+            </div>
+          `;
+        } else if (!activeSrc) {
+          media = `
+            <div data-drop-zone="${m.id}" class="w-full h-full bg-canvas schematic-grid flex flex-col items-center justify-center p-4 text-center border border-transparent transition-colors">
+              ${getLaptopWireframeSVG(false)}
+              <span class="mt-1 font-mono text-[11px] text-ink/90">${m.img}</span>
+              <label onclick="event.stopPropagation()" class="keycap mt-2.5 min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-[3px] border border-line bg-panel font-mono text-[11px] text-secondary hover:text-ink cursor-pointer">
+                <span>${dict.localSelect}</span>
+                <input type="file" accept="image/*" class="hidden local-file-input" data-machine-id="${m.id}">
+              </label>
+            </div>
+          `;
+        } else {
+          const isSavedPreview = useFallback && Boolean(previewUrl);
+          media = `
+            <img src="${activeSrc}" alt="${title}" decoding="async" data-machine-img="${m.id}">
+            <span class="inspect-pill opacity-0 transition-opacity absolute bottom-2.5 right-2.5 z-10 px-2 py-0.5 rounded-[2px] bg-canvas/88 border border-line font-mono text-[10px] text-ink tracking-wider pointer-events-none">
+              ${dict.inspectPill}
+            </span>
+            ${isSavedPreview ? `
+              <div onclick="event.stopPropagation()" class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1">
+                <label class="keycap min-h-[30px] inline-flex items-center px-2 rounded-[2px] bg-canvas/88 border border-line font-mono text-[10px] text-ink cursor-pointer">
+                  <span>${dict.replacePhoto}</span>
+                  <input type="file" accept="image/*" class="hidden local-file-input" data-machine-id="${m.id}">
+                </label>
+                <button type="button" data-clear-preview="${m.id}" class="keycap min-h-[30px] px-2 rounded-[2px] bg-canvas/88 border border-line font-mono text-[10px] text-secondary hover:text-ink">
+                  ${dict.clearPhoto}
+                </button>
+              </div>
+            ` : ""}
+          `;
+        }
+
+        return `
+          <article
+            data-open-modal="${m.id}"
+            tabindex="0"
+            role="button"
+            aria-label="${title}"
+            class="machine-card card-pop ${isTabletSpan} bg-panel border border-line rounded-[4px] overflow-hidden flex flex-col cursor-pointer transition-all duration-200"
+          >
+            <div class="machine-media border-b border-line">
+              <span class="reg-mark reg-tl" aria-hidden="true"></span>
+              <span class="reg-mark reg-tr" aria-hidden="true"></span>
+              <span class="reg-mark reg-bl" aria-hidden="true"></span>
+              <span class="reg-mark reg-br" aria-hidden="true"></span>
+              ${media}
+            </div>
+
+            <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex items-center justify-between gap-2 font-mono">
+                <span class="text-[11px] text-muted tnum">${m.index} / ${m.short}</span>
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-medium tracking-[0.08em] ${m.badgeTextClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${m.dotClass}"></span>
+                  ${badge}
+                </span>
+              </div>
+
+              <div>
+                <h3 class="text-base font-semibold text-ink">${title}</h3>
+                <p class="font-mono text-[11px] text-secondary mt-0.5 leading-snug">${subtitle}</p>
+              </div>
+
+              <div class="pt-2.5 border-t border-line flex items-center justify-between font-mono text-[11px] text-muted">
+                <span>${pick(m.specs.os)}</span>
+                <span class="text-secondary">${dict.clickInspect}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      bindMachineEvents();
+    }
+
+    function bindMachineEvents() {
+      document.querySelectorAll("[data-machine-img]").forEach(img => {
+        img.addEventListener("error", () => {
+          const id = img.getAttribute("data-machine-img");
+          if (!state.failedReal[id]) {
+            state.failedReal[id] = true;
+            renderMachines();
+          }
+        });
+      });
+
+      document.querySelectorAll(".local-file-input").forEach(input => {
+        input.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          const id = input.getAttribute("data-machine-id");
+          const m = SITE_CONFIG.machines.find(x => x.id === id);
+          if (file && m && m.storageKey) {
+            state.failedReal[id] = true;
+            compressAndSavePreview(id, m.storageKey, file);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-clear-preview]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-clear-preview");
+          const m = SITE_CONFIG.machines.find(x => x.id === id);
+          if (m && m.storageKey) {
+            state.previewData[id] = null;
+            lsRemove(m.storageKey);
+            renderMachines();
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-drop-zone]").forEach(zone => {
+        const id = zone.getAttribute("data-drop-zone");
+        const m = SITE_CONFIG.machines.find(x => x.id === id);
+        ["dragenter", "dragover"].forEach(ev => {
+          zone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.add("is-dragover");
+          });
+        });
+        ["dragleave", "drop"].forEach(ev => {
+          zone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove("is-dragover");
+          });
+        });
+        zone.addEventListener("drop", (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file && file.type.startsWith("image/") && m && m.storageKey) {
+            state.failedReal[id] = true;
+            compressAndSavePreview(id, m.storageKey, file);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-open-modal]").forEach(card => {
+        const id = card.getAttribute("data-open-modal");
+        card.addEventListener("click", () => openLightbox(id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openLightbox(id);
+          }
+        });
+      });
+    }
+
+    // ==================== RENDER SPECS (DESKTOP TABLE + MOBILE CARDS) ====================
+    function renderSpecs() {
+      const dict = I18N[state.lang];
+      const machines = SITE_CONFIG.machines;
+      const keys = ["os", "cpu", "ram", "storage", "env", "status"];
+
+      // Desktop table
+      document.getElementById("specsThead").innerHTML = `
+        <tr>
+          <th class="text-left px-4 py-3 text-[10px] uppercase tracking-[0.1em] text-muted w-36">${dict.specParam}</th>
+          ${machines.map(m => `
+            <th class="text-left px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full ${m.dotClass}"></span>
+                <span class="text-ink font-semibold">${m.short}</span>
+                <span class="text-[10px] text-muted font-normal">${m.index}</span>
+              </div>
+            </th>
+          `).join("")}
+        </tr>
+      `;
+
+      document.getElementById("specsTbody").innerHTML = keys.map(k => `
+        <tr>
+          <td class="px-4 py-3 text-muted uppercase text-[10px] tracking-[0.06em]">${dict.specRows[k]}</td>
+          ${machines.map(m => `<td class="px-4 py-3 text-ink/90">${pick(m.specs[k])}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      // Mobile stacked cards
+      document.getElementById("specsMobileCards").innerHTML = machines.map(m => `
+        <article class="bg-panel border border-line rounded-[4px] overflow-hidden font-mono text-xs tnum">
+          <div class="px-4 py-3 bg-elevated border-b border-line flex items-center justify-between gap-2">
+            <span class="font-semibold text-ink">${m.index} / ${pick(m.title)}</span>
+            <span class="inline-flex items-center gap-1.5 text-[10px] ${m.badgeTextClass}">
+              <span class="w-1.5 h-1.5 rounded-full ${m.dotClass}"></span>
+              ${pick(m.badge)}
+            </span>
+          </div>
+          <dl class="divide-y divide-line px-4">
+            ${keys.map(k => `
+              <div class="py-2.5 flex items-baseline justify-between gap-4">
+                <dt class="text-[10px] uppercase tracking-[0.06em] text-muted shrink-0">${dict.specRows[k]}</dt>
+                <dd class="text-ink text-right">${pick(m.specs[k])}</dd>
+              </div>
+            `).join("")}
+          </dl>
+        </article>
+      `).join("");
+    }
+
+    // ==================== RENDER STACK ====================
+    function renderStack() {
+      document.getElementById("stackGrid").innerHTML = SITE_CONFIG.stack.map(item => `
+        <article class="bento-card bg-panel border border-line rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between text-ink/90">
+            ${getStackSvg(item.id)}
+            <span class="font-mono text-[10px] tracking-[0.08em] text-muted">${item.tag}</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-ink mb-1">${pick(item.name)}</h3>
+            <p class="text-xs text-secondary leading-relaxed">${pick(item.desc)}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // ==================== RENDER TIMELINE ====================
+    function renderTimeline() {
+      document.getElementById("timelineList").innerHTML = SITE_CONFIG.timeline.map((item, idx) => `
+        <article class="relative bg-panel border border-line rounded-[4px] p-4 sm:p-5 reveal" style="transition-delay:${idx * 50}ms">
+          <span class="absolute -left-[22px] sm:-left-[28px] top-5 w-2.5 h-2.5 rounded-full ${item.dotClass} ring-4 ring-canvas" aria-hidden="true"></span>
+          <div class="font-mono text-[10px] tracking-[0.08em] text-muted mb-1">${item.tag}</div>
+          <h3 class="text-sm sm:text-base font-semibold text-ink mb-1">${pick(item.title)}</h3>
+          <p class="text-xs sm:text-sm text-secondary leading-relaxed">${pick(item.desc)}</p>
+        </article>
+      `).join("");
+      observeReveals();
+    }
+
+    // ==================== RENDER LINKS (NO TELEGRAM) ====================
+    function renderLinks() {
+      document.getElementById("linksGrid").innerHTML = SITE_CONFIG.links.map(link => {
+        if (link.disabled) {
+          return `
+            <div aria-disabled="true" class="bg-panel border border-dashed border-line rounded-[4px] p-5 flex flex-col justify-between gap-5 opacity-75 select-none">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2.5 text-sm font-semibold text-secondary">
+                  ${getLinkSvg(link.id)}
+                  <span>${link.name}</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-[2px] border border-sigAmber/60 bg-sigAmber/10 font-mono text-[10px] font-medium tracking-[0.1em] text-sigAmber">
+                  ${pick(link.badge)}
+                </span>
+              </div>
+              <p class="font-mono text-xs text-muted">${pick(link.desc)}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="link-card min-h-[120px] bg-panel border border-line rounded-[4px] p-5 flex flex-col justify-between gap-5 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2.5 text-sm font-semibold text-ink">
+                <span class="text-secondary">${getLinkSvg(link.id)}</span>
+                <span>${link.name}</span>
+              </span>
+              <span class="font-mono text-[11px] text-secondary">${pick(link.action)}</span>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-ink">${link.handle}</div>
+              <p class="text-xs text-secondary mt-1">${pick(link.desc)}</p>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    // ==================== LIGHTBOX MODAL (WITH SWIPE) ====================
+    function openLightbox(id) {
+      state.modalId = id;
+      renderLightboxContent();
+      document.getElementById("lightboxModal").classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      state.modalId = null;
+      document.getElementById("lightboxModal").classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    function stepLightbox(delta) {
+      if (!state.modalId) return;
+      const list = SITE_CONFIG.machines;
+      const idx = list.findIndex(x => x.id === state.modalId);
+      state.modalId = list[(idx + delta + list.length) % list.length].id;
+      renderLightboxContent();
+    }
+
+    function renderLightboxContent() {
+      const m = SITE_CONFIG.machines.find(x => x.id === state.modalId);
+      if (!m) return;
+      const dict = I18N[state.lang];
+      const title = pick(m.title, m.short);
+
+      document.getElementById("lightboxCounter").textContent = `${m.index} / 0${SITE_CONFIG.machines.length}`;
+      document.getElementById("lightboxTitle").textContent = title;
+      document.getElementById("lightboxCaption").textContent = pick(m.caption);
+
+      const media = document.getElementById("lightboxMedia");
+      const useFallback = Boolean(state.failedReal[m.id]);
+      const previewUrl = m.storageKey ? state.previewData[m.id] : null;
+      const src = !useFallback ? m.img : (previewUrl || null);
+
+      if (!m.img) {
+        media.innerHTML = `
+          <div class="relative w-full max-w-md min-h-[240px] schematic-grid border border-line rounded-[3px] flex flex-col items-center justify-center p-8 text-center overflow-hidden">
+            <div class="scan-line" aria-hidden="true"></div>
+            ${getLaptopWireframeSVG(true)}
+            <span class="mt-3 px-3 py-1 rounded-[2px] border border-sigAmber/60 bg-sigAmber/10 font-mono text-xs tracking-[0.12em] text-sigAmber">${dict.soonOverlay}</span>
+            <p class="mt-2 font-mono text-xs text-secondary">${dict.soonCaption}</p>
+          </div>
+        `;
+      } else if (!src) {
+        media.innerHTML = `
+          <div class="w-full max-w-md min-h-[240px] schematic-grid border border-line rounded-[3px] flex flex-col items-center justify-center p-8 text-center">
+            ${getLaptopWireframeSVG(false)}
+            <span class="mt-2 font-mono text-xs text-ink">${m.img}</span>
+          </div>
+        `;
+      } else {
+        media.innerHTML = `<img src="${src}" alt="${title}" style="max-height: 76dvh; max-width: 100%; object-fit: contain;" class="rounded-[2px] border border-line">`;
+      }
+    }
+
+    // ==================== TOAST & CLIPBOARD ====================
+    let toastTimer = null;
+    function showToast(text) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = text;
+      banner.classList.add("is-shown");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove("is-shown"), 2200);
+    }
+
+    function copyHandle() {
+      const text = SITE_CONFIG.handle;
+      const done = () => showToast(I18N[state.lang].copiedToast);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // ==================== LANGUAGE SWITCHER ====================
+    function applyLanguage(lang, persist = true) {
+      state.lang = lang === "ru" ? "ru" : "en";
+      if (persist) lsSet("unixdavo_lang", state.lang);
+
+      const dict = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.title = dict.docTitle;
+
+      document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-lang-btn") === state.lang;
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("bg-ink", active);
+        btn.classList.toggle("text-canvas", active);
+        btn.classList.toggle("text-secondary", !active);
+      });
+
+      const nodes = document.querySelectorAll(".i18n-swap");
+      nodes.forEach(n => n.classList.add("is-fading"));
+
+      setTimeout(() => {
+        nodes.forEach(n => {
+          const key = n.getAttribute("data-i18n");
+          if (dict[key]) n.textContent = dict[key];
+        });
+        renderMachines();
+        renderSpecs();
+        renderStack();
+        renderTimeline();
+        renderLinks();
+        if (state.modalId) renderLightboxContent();
+        nodes.forEach(n => n.classList.remove("is-fading"));
+      }, 60);
+    }
+
+    // ==================== SCROLL PROGRESS + TIMELINE ====================
+    function onScroll() {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      document.getElementById("headerProgress").style.width = `${pct.toFixed(1)}%`;
+
+      const wrap = document.getElementById("timelineWrap");
+      const rail = document.getElementById("timelineRailFill");
+      if (wrap && rail) {
+        const rect = wrap.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const progress = Math.min(1, Math.max(0, (vh * 0.72 - rect.top) / rect.height));
+        rail.style.height = `${(progress * 100).toFixed(1)}%`;
+      }
+    }
+
+    // ==================== INTERSECTION OBSERVER ====================
+    let revealObserver = null;
+    function observeReveals() {
+      if (!("IntersectionObserver" in window)) {
+        document.querySelectorAll(".reveal").forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      if (!revealObserver) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06 });
+      }
+      document.querySelectorAll(".reveal:not(.is-visible)").forEach(el => revealObserver.observe(el));
+    }
+
+    // ==================== MOBILE DRAWER ====================
+    function setDrawer(open) {
+      const drawer = document.getElementById("mobileDrawer");
+      const btn = document.getElementById("mobileMenuBtn");
+      drawer.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      document.getElementById("menuIconOpen").classList.toggle("hidden", open);
+      document.getElementById("menuIconClose").classList.toggle("hidden", !open);
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      applyLanguage(state.lang, false);
+
+      // Language toggle
+      document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-lang-btn");
+          if (target !== state.lang) applyLanguage(target, true);
+        });
+      });
+
+      // FX toggle
+      document.getElementById("fxToggleBtn").addEventListener("click", () => {
+        state.fxEnabled = !state.fxEnabled;
+        document.body.classList.toggle("fx-off", !state.fxEnabled);
+        document.getElementById("fxToggleBtn").setAttribute("aria-pressed", String(state.fxEnabled));
+        document.getElementById("fxDot").classList.toggle("bg-sigTeal", state.fxEnabled);
+        document.getElementById("fxDot").classList.toggle("bg-muted", !state.fxEnabled);
+        document.getElementById("fxLabel").textContent = state.fxEnabled ? "FX" : "OFF";
+      });
+
+      // Mobile drawer
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        const isOpen = document.getElementById("mobileDrawer").classList.contains("is-open");
+        setDrawer(!isOpen);
+      });
+      document.querySelectorAll(".mobile-nav-link").forEach(link => {
+        link.addEventListener("click", () => setDrawer(false));
+      });
+
+      // Machine filters
+      document.querySelectorAll(".filter-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.filter = tab.getAttribute("data-filter");
+          document.querySelectorAll(".filter-tab").forEach(t => {
+            const active = t === tab;
+            t.setAttribute("aria-selected", String(active));
+            t.classList.toggle("border-tp", active);
+            t.classList.toggle("bg-elevated", active);
+            t.classList.toggle("text-ink", active);
+            t.classList.toggle("border-line", !active);
+            t.classList.toggle("bg-panel", !active);
+            t.classList.toggle("text-secondary", !active);
+          });
+          renderMachines();
+        });
+      });
+
+      // Socials jump button
+      document.getElementById("socialsJumpBtn").addEventListener("click", () => {
+        document.getElementById("links").scrollIntoView({ behavior: "smooth" });
+        const grid = document.getElementById("linksGrid");
+        grid.classList.remove("links-flash");
+        void grid.offsetWidth;
+        grid.classList.add("links-flash");
+      });
+
+      // Copy handle
+      document.getElementById("copyHandleBtn").addEventListener("click", copyHandle);
+
+      // Lightbox controls + touch swipe
+      document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+      document.getElementById("lightboxPrev").addEventListener("click", () => stepLightbox(-1));
+      document.getElementById("lightboxNext").addEventListener("click", () => stepLightbox(1));
+      document.getElementById("lightboxModal").addEventListener("click", (e) => {
+        if (e.target.id === "lightboxModal") closeLightbox();
+      });
+
+      let touchStartX = 0;
+      const touchArea = document.getElementById("lightboxTouchArea");
+      touchArea.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      touchArea.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 48) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      document.addEventListener("keydown", (e) => {
+        if (!state.modalId) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") stepLightbox(-1);
+        if (e.key === "ArrowRight") stepLightbox(1);
+      });
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) setDrawer(false);
+        onScroll();
+      });
+
+      observeReveals();
+      onScroll();
+      setTimeout(() => {
+        document.querySelectorAll(".reveal").forEach(el => el.classList.add("is-visible"));
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
